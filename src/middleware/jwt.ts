@@ -1,4 +1,5 @@
 import { NextFunction, Request, Response } from "express";
+import {USER_ROLES} from "../helpers/constants/constants";
 import createHttpError from "http-errors";
 import JWT, { SignOptions } from "jsonwebtoken";
 
@@ -7,10 +8,10 @@ const AUTH_TOKEN =
 const USER_ACCESS_TOKEN_SECRET =
   process.env.USER_ACCESS_TOKEN_SECRET || "shopsphere_default_access_secret_1h";
 const USER_REFRESH_TOKEN_SECRET =
-  process.env.USER_REFRESH_TOKEN_SECRET || "shopsphere_default_refresh_secret_7d";
+  process.env.USER_REFRESH_TOKEN_SECRET ||
+  "shopsphere_default_refresh_secret_7d";
 
 export default {
-  
   signAuthToken: (payload: any): Promise<string> => {
     return new Promise((resolve, reject) => {
       const options: SignOptions = { expiresIn: "5m" };
@@ -32,9 +33,12 @@ export default {
     }
   },
 
-  signUserAccessToken: (userId: number | string): Promise<string> => {
+   signUserAccessToken: (
+    userId: number | string,
+    role: number = USER_ROLES.CUSTOMER
+  ): Promise<string> => {
     return new Promise((resolve, reject) => {
-      const payload = { id: userId };
+      const payload = { id: userId, role };
       const options: SignOptions = { expiresIn: "1h" };
       JWT.sign(payload, USER_ACCESS_TOKEN_SECRET, options, (err, token) => {
         if (err || !token) {
@@ -45,6 +49,15 @@ export default {
     });
   },
 
+    verifyUserRefreshToken: (token: string): any => {
+    try {
+      return JWT.verify(token, USER_REFRESH_TOKEN_SECRET);
+    } catch (error: any) {
+      console.log("[JWT] verifyUserRefreshToken error:", error.message);
+      return null;
+    }
+  },
+  
   signUserRefreshToken: (userId: number | string): Promise<string> => {
     return new Promise((resolve, reject) => {
       const payload = { id: userId };
@@ -84,3 +97,4 @@ export default {
     });
   },
 };
+

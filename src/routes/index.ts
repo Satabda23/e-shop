@@ -11,11 +11,13 @@ import orderRoutes from "./order/order.routes";
 import paymentRoutes from "./payment/payment.routes";
 import shipmentRoutes from "./Shipping/Shipment.routes";
 import reviewRoutes from "./Reviews/Review.routes";
+import adminRoutes from "./Admin/admin.routes";
 
 const router = express.Router();
 
 router.use("/auth",authRoutes);
 router.use("/users", userRoutes);
+router.use("/admin", adminRoutes);
 router.use("/variants", variantRoutes);
 router.use("/addresses", addressRoutes);
 router.use("/categories", categoryRoutes);

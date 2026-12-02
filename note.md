@@ -1,0 +1,1 @@
+ npx jest --forceExit : to run test cases

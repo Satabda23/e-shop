@@ -12,6 +12,7 @@ import router from "./routes";
 import "./workers/otp.worker";
 import "./workers/notification.worker";
 import { serverAdapter } from "./config/bullboard";
+import { apiLimiter, authLimiter } from "./middleware/rateLimiter";
 
 const app = express();
 app.set("trust proxy", 1);
@@ -38,6 +39,8 @@ app.use(express.urlencoded({ limit: "50mb", extended: false }));
 app.use(express.json({ limit: "50mb" }));
 // app.use(express.static('public'));
 app.use("/admin/queues", serverAdapter.getRouter());
+app.use("/auth/login", authLimiter);
+app.use(apiLimiter);
 app.use(router);
 
 app.use((req: Request, res: Response) => {
@@ -84,7 +87,9 @@ async function startServer() {
     process.exit(1);
   }
 }
-startServer();
+if (process.env.NODE_ENV !== "test") {
+  startServer();
+}
 function gracefulShutdown(signal: string) {
   console.log(`${signal} received. Shutting down gracefully...`);
   if (server) {
