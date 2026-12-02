@@ -9,8 +9,8 @@ import morgan from "morgan";
 import { APP_PORT } from "./config";
 import Sequelize from "./config/sequelize";
 import router from "./routes";
-
 import "./workers/otp.worker";
+import "./workers/notification.worker";
 import { serverAdapter } from "./config/bullboard";
 
 const app = express();

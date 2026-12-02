@@ -50,3 +50,20 @@ export async function clearRedis(key: string): Promise<void> {
     console.error("[Redis] clearRedis error:", error);
   }
 }
+
+export async function clearRedisByPattern(pattern: string): Promise<void> {
+  try {
+    const stream = redisClient.scanStream({
+      match: pattern,
+      count: 100,
+    });
+
+    for await (const keys of stream) {
+      if (keys.length > 0) {
+        await redisClient.del(...keys);
+      }
+    }
+  } catch (error: any) {
+    console.error("[Redis] clearRedisByPattern error:", error);
+  }
+}
